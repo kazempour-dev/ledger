@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kazempour Ledger logo">
+  <rect width="64" height="64" rx="18" fill="#10213f"/>
+  <path d="M18 44V20h7v10l11-10h9L33 31l13 13h-9L25 32v12h-7z" fill="#ffffff"/>
+  <circle cx="49" cy="17" r="5" fill="#6ee7b7"/>
+</svg>

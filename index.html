@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Kazempour Ledger is a lightweight multilingual personal finance tracker built with HTML, CSS and JavaScript." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Kazempour Ledger</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header" aria-label="Application header">
+      <a class="brand" href="#top" aria-label="Go to top">
+        <span class="brand__mark" aria-hidden="true">K</span>
+        <span>
+          <span class="brand__title">Kazempour Ledger</span>
+          <span class="brand__subtitle" data-i18n="brandSubtitle">Personal finance, kept simple</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <label class="language-picker">
+          <span data-i18n="languageLabel">Language</span>
+          <select id="languageSelect" aria-label="Language">
+            <option value="fa">فارسی</option>
+            <option value="en">English</option>
+            <option value="fr-CH">Français (Suisse)</option>
+          </select>
+        </label>
+        <button class="icon-button" id="themeButton" type="button" aria-label="Change theme">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="top" class="dashboard">
+      <section class="hero-card" aria-labelledby="heroTitle">
+        <div class="hero-card__content">
+          <p class="eyebrow" data-i18n="eyebrow">HTML, CSS and JavaScript project</p>
+          <h1 id="heroTitle" data-i18n="heroTitle">Track your money clearly, without making it complicated.</h1>
+          <p class="hero-card__text" data-i18n="heroText">The app works without an account or server. Your data stays in this browser.</p>
+        </div>
+        <div class="hero-card__stat" aria-label="Quick summary">
+          <span class="hero-card__label" data-i18n="currentBalance">Current balance</span>
+          <strong id="heroBalance">CHF 0.00</strong>
+          <small id="heroStatus">No transactions yet.</small>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Financial summary">
+        <article class="summary-card summary-card--balance">
+          <span class="summary-card__label" data-i18n="totalBalance">Total balance</span>
+          <strong id="balanceValue">CHF 0.00</strong>
+          <small data-i18n="balanceHint">Income minus expenses</small>
+        </article>
+        <article class="summary-card">
+          <span class="summary-card__label" data-i18n="income">Income</span>
+          <strong id="incomeValue">CHF 0.00</strong>
+          <small data-i18n="incomeHint">Total income records</small>
+        </article>
+        <article class="summary-card">
+          <span class="summary-card__label" data-i18n="expense">Expense</span>
+          <strong id="expenseValue">CHF 0.00</strong>
+          <small data-i18n="expenseHint">Total expense records</small>
+        </article>
+        <article class="summary-card">
+          <span class="summary-card__label" data-i18n="savingRate">Saving rate</span>
+          <strong id="savingRateValue">0%</strong>
+          <small data-i18n="savingHint">Balance compared with income</small>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <div class="panel form-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow" data-i18n="recordEyebrow">Record</p>
+              <h2 id="formTitle">Add a new item</h2>
+            </div>
+            <button class="text-button hidden" id="cancelEditButton" type="button" data-i18n="cancelEdit">Cancel edit</button>
+          </div>
+
+          <form id="transactionForm" novalidate>
+            <div class="segmented-control" role="radiogroup" aria-label="Transaction type">
+              <label><input type="radio" name="type" value="income" checked /><span data-i18n="income">Income</span></label>
+              <label><input type="radio" name="type" value="expense" /><span data-i18n="expense">Expense</span></label>
+            </div>
+
+            <label class="field">
+              <span data-i18n="amount">Amount</span>
+              <input id="amountInput" type="text" inputmode="decimal" placeholder="120.50" autocomplete="off" required />
+            </label>
+
+            <label class="field">
+              <span data-i18n="category">Category</span>
+              <input id="categoryInput" type="text" list="categorySuggestions" maxlength="40" autocomplete="off" required />
+              <datalist id="categorySuggestions"></datalist>
+            </label>
+
+            <label class="field">
+              <span data-i18n="date">Date</span>
+              <input id="dateInput" type="date" required />
+            </label>
+
+            <label class="field">
+              <span data-i18n="note">Short note</span>
+              <input id="noteInput" type="text" maxlength="90" autocomplete="off" />
+            </label>
+
+            <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+            <button class="primary-button" id="submitButton" type="submit">Add transaction</button>
+          </form>
+        </div>
+
+        <div class="panel chart-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow" data-i18n="quickAnalysis">Quick analysis</p>
+              <h2 data-i18n="expenseChart">Expense chart</h2>
+            </div>
+          </div>
+          <div class="chart-card">
+            <canvas id="categoryChart" width="420" height="260" aria-label="Expense category chart"></canvas>
+            <p id="categoryChartEmpty" class="empty-chart" data-i18n="emptyChart">Add at least one expense to show the chart.</p>
+          </div>
+          <div class="mini-stats" aria-label="Short statistics">
+            <div><span data-i18n="topExpense">Top expense</span><strong id="topExpenseCategory">-</strong></div>
+            <div><span data-i18n="transactionCount">Transactions</span><strong id="transactionCount">0</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel transactions-panel" aria-labelledby="transactionsTitle">
+        <div class="section-heading section-heading--stacked">
+          <div>
+            <p class="eyebrow" data-i18n="transactionsEyebrow">Transactions</p>
+            <h2 id="transactionsTitle" data-i18n="reviewTitle">Review and manage</h2>
+          </div>
+          <div class="toolbar" aria-label="Filters">
+            <label class="field field--compact">
+              <span data-i18n="search">Search</span>
+              <input id="searchInput" type="search" autocomplete="off" />
+            </label>
+            <label class="field field--compact">
+              <span data-i18n="type">Type</span>
+              <select id="typeFilter"><option value="all"></option><option value="income"></option><option value="expense"></option></select>
+            </label>
+            <label class="field field--compact">
+              <span data-i18n="month">Month</span>
+              <input id="monthFilter" type="month" />
+            </label>
+            <button class="danger-button" id="clearButton" type="button" data-i18n="clearAll">Clear all</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="type">Type</th>
+                <th scope="col" data-i18n="category">Category</th>
+                <th scope="col" data-i18n="noteColumn">Note</th>
+                <th scope="col" data-i18n="date">Date</th>
+                <th scope="col" data-i18n="amount">Amount</th>
+                <th scope="col" data-i18n="actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="transactionTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty-state hidden" id="emptyState">
+          <strong data-i18n="emptyTitle">Nothing to show yet.</strong>
+          <p data-i18n="emptyText">Add an income or expense, or change the filters.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+  <script src="js/config.js" defer></script>
+  <script src="js/state.js" defer></script>
+  <script src="js/dom.js" defer></script>
+  <script src="js/formatters.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/transactions.js" defer></script>
+  <script src="js/chart.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
